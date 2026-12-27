@@ -102,8 +102,9 @@ class ArkTypeLexer : LexerBase() {
                 }
                 currentToken = ArkTypeTokenType.NUMBER
             }
+            (currentChar == '#' && tokenEnd < bufferEnd && Character.isJavaIdentifierPart(buffer[tokenEnd])) ||
             Character.isJavaIdentifierStart(currentChar) -> {
-                // Handle identifiers and keywords
+                // Handle identifiers and keywords, including private aliases (#alias)
                 while (tokenEnd < bufferEnd && Character.isJavaIdentifierPart(buffer[tokenEnd])) {
                     tokenEnd++
                 }

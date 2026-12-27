@@ -13,7 +13,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
  */
 class ArkTypeHighlightingTest : BasePlatformTestCase() {
 
-    private val sample = """string.date number.integer > 0 "hello" myType #"""
+    private val sample = """string.date number.integer > 0 "hello" myType @"""
 
     private data class HighlightedToken(
         val type: IElementType,
@@ -38,7 +38,7 @@ class ArkTypeHighlightingTest : BasePlatformTestCase() {
         HighlightedToken(TokenType.WHITE_SPACE, " ", emptyList()),
         HighlightedToken(ArkTypeTokenType.IDENTIFIER, "myType", listOf(ArkTypeSyntaxHighlighter.IDENTIFIER)),
         HighlightedToken(TokenType.WHITE_SPACE, " ", emptyList()),
-        HighlightedToken(TokenType.BAD_CHARACTER, "#", listOf(ArkTypeSyntaxHighlighter.BAD_CHARACTER))
+        HighlightedToken(TokenType.BAD_CHARACTER, "@", listOf(ArkTypeSyntaxHighlighter.BAD_CHARACTER))
     )
 
     fun testHighlightingLexerTokenStreamAndAttributes() {
@@ -60,6 +60,31 @@ class ArkTypeHighlightingTest : BasePlatformTestCase() {
         }
 
         assertEquals(expectedTokens(), actual)
+    }
+
+    fun testPrivateAliasAndDollarLexAsIdentifiers() {
+        val highlighter = ArkTypeSyntaxHighlighter()
+        val lexer = highlighter.getHighlightingLexer()
+        val text = "#alias ${'$'}value ${'$'}"
+        val actual = mutableListOf<Pair<IElementType, String>>()
+        lexer.start(text)
+
+        while (true) {
+            val type = lexer.tokenType ?: break
+            actual.add(type to text.substring(lexer.tokenStart, lexer.tokenEnd))
+            lexer.advance()
+        }
+
+        assertEquals(
+            listOf(
+                ArkTypeTokenType.IDENTIFIER to "#alias",
+                TokenType.WHITE_SPACE to " ",
+                ArkTypeTokenType.IDENTIFIER to "${'$'}value",
+                TokenType.WHITE_SPACE to " ",
+                ArkTypeTokenType.IDENTIFIER to "${'$'}"
+            ),
+            actual
+        )
     }
 
     fun testTokenHighlightsIncludeBadCharacterAndUnknownToken() {
