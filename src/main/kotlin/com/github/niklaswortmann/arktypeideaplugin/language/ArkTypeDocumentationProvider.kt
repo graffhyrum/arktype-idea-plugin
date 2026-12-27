@@ -3,49 +3,27 @@ package com.github.niklaswortmann.arktypeideaplugin.language
 import com.intellij.lang.documentation.AbstractDocumentationProvider
 import com.intellij.lang.javascript.psi.JSLiteralExpression
 import com.intellij.psi.PsiElement
-import com.intellij.lang.javascript.psi.JSArgumentList
+import com.intellij.psi.util.PsiTreeUtil
 
 /**
- * Documentation provider for ArkType keywords.
- * Provides quick documentation for ArkType keywords and subtypes.
+ * Documentation provider for ArkType vocabulary words in host literals and injected ArkType tokens.
  */
 class ArkTypeDocumentationProvider : AbstractDocumentationProvider() {
 
     override fun generateDoc(element: PsiElement?, originalElement: PsiElement?): String? {
-        if (element !is JSLiteralExpression || element !is JSArgumentList) return null
+        val candidates = listOfNotNull(element, originalElement)
 
-        // Check if the element is inside an ArkType function call or chained method
-        if (!ArkTypeExpressionRecognizer.isArkTypeExpression(element)) {
-            return null
-        }
+        // Injected ArkType tokens already carry the host context established by the injector.
+        candidates.firstOrNull { it.language == ArkTypeLanguage.INSTANCE }
+            ?.let { return ArkTypeVocabulary.documentationFor(it.text) }
 
-        // Check if the element is a string literal
-        if (!element.isStringLiteral) return null
+        val host = candidates
+            .mapNotNull { PsiTreeUtil.getParentOfType(it, JSLiteralExpression::class.java, false) }
+            .firstOrNull { it.isStringLiteral && ArkTypeExpressionRecognizer.isArkTypeExpression(it) }
+            ?: return null
 
-        // Get the text without quotes
-        val text = element.text.let {
-            if (it.length >= 2) it.substring(1, it.length - 1) else it
-        }
-
-        // Check if the text is a keyword or subtype
-        return when (ArkTypeVocabulary.kindOf(text)) {
-            ArkTypeWordKind.KEYWORD -> generateKeywordDoc(text)
-            ArkTypeWordKind.SUBTYPE -> generateSubtypeDoc(text)
-            ArkTypeWordKind.IDENTIFIER -> null
-        }
+        val text = host.text
+        if (text.length < 2) return null
+        return ArkTypeVocabulary.documentationFor(text.substring(1, text.length - 1))
     }
-
-    /**
-     * Generates documentation for ArkType keywords.
-     */
-    fun generateKeywordDoc(keyword: String): String =
-        ArkTypeVocabulary.documentationFor(keyword)
-            ?: ArkTypeVocabulary.documentationMarkup(keyword, "ArkType keyword: $keyword")
-
-    /**
-     * Generates documentation for ArkType subtypes.
-     */
-    fun generateSubtypeDoc(subtype: String): String =
-        ArkTypeVocabulary.documentationFor(subtype)
-            ?: ArkTypeVocabulary.documentationMarkup(subtype, "ArkType subtype: $subtype")
 }

@@ -22,5 +22,7 @@
                                   implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider"/>
         <lang.documentationProvider language="TypeScript"
                                   implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider"/>
+        <lang.documentationProvider language="ArkType"
+                                  implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider"/>
     </extensions>
 </idea-plugin>

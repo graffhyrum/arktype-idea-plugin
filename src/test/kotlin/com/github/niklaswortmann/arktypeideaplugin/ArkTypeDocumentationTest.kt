@@ -2,78 +2,89 @@ package com.github.niklaswortmann.arktypeideaplugin
 
 import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider
 import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeFileType
-import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeVocabulary
 import com.intellij.lang.documentation.DocumentationMarkup
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 /**
- * Tests for the ArkTypeDocumentationProvider.
+ * Tests the real documentation interface through host and injected PSI elements.
  */
 class ArkTypeDocumentationTest : BasePlatformTestCase() {
 
-    override fun getTestDataPath(): String = "src/test/testData"
+    private val provider = ArkTypeDocumentationProvider()
 
-    /**
-     * Test that documentation is provided for ArkType keywords.
-     */
-    fun testKeywordDocumentation() {
-        // Create a test file with ArkType content containing keywords
-        val testContent = """
-            const Keywords = type({
-                string: "string",
-                number: "number",
-                boolean: "boolean"
-            })
-        """.trimIndent()
+    fun testKeywordInTypeScriptTypeCall() {
+        myFixture.configureByText("Keywords.ts", """const t = type("str<caret>ing")""")
 
-        // Configure the editor with the test content
-        myFixture.configureByText(ArkTypeFileType.INSTANCE, testContent)
-
-        // Get the documentation provider
-        val docProvider = ArkTypeDocumentationProvider()
-
-        // Test the documentation provider for each keyword
-        for (keyword in ArkTypeVocabulary.keywords) {
-            val doc = docProvider.generateKeywordDoc(keyword)
-
-            // Verify that documentation is provided
-            assertNotNull("Documentation should be provided for keyword: $keyword", doc)
-            assertTrue("Documentation should contain the keyword: $keyword", doc.contains(keyword))
-            assertTrue("Documentation should be properly formatted", 
-                doc.contains(DocumentationMarkup.DEFINITION_START) && 
-                doc.contains(DocumentationMarkup.CONTENT_END))
-        }
+        assertEquals(
+            expectedDoc("string", "Validates that a value is a string."),
+            docAtCaret()
+        )
     }
 
-    /**
-     * Test that documentation is provided for ArkType subtypes.
-     */
-    fun testSubtypeDocumentation() {
-        // Create a test file with ArkType content containing subtypes
-        val testContent = """
-            const Subtypes = type({
-                dateString: "string.date",
-                integerNumber: "number.integer",
-                positiveNumber: "number.positive"
-            })
-        """.trimIndent()
+    fun testSubtypeInTypeScriptScope() {
+        myFixture.configureByText(
+            "Subtypes.ts",
+            """const s = scope({ count: "inte<caret>ger" })"""
+        )
 
-        // Configure the editor with the test content
-        myFixture.configureByText(ArkTypeFileType.INSTANCE, testContent)
-
-        // Get the documentation provider
-        val docProvider = ArkTypeDocumentationProvider()
-
-        // Test the documentation provider for each subtype
-        for (subtype in ArkTypeVocabulary.subtypes) {
-            val doc = docProvider.generateSubtypeDoc(subtype)
-
-            // Verify that documentation is provided
-            assertNotNull("Documentation should be provided for subtype: $subtype", doc)
-            assertTrue("Documentation should contain the subtype: $subtype", doc.contains(subtype))
-            assertTrue("Documentation should be properly formatted", 
-                doc.contains(DocumentationMarkup.DEFINITION_START) && 
-                doc.contains(DocumentationMarkup.CONTENT_END))
-        }
+        assertEquals(
+            expectedDoc("integer", "Validates that a number is an integer."),
+            docAtCaret()
+        )
     }
+
+    fun testKeywordInJavaScriptTypeCall() {
+        myFixture.configureByText("Keywords.js", """const t = type("bo<caret>olean")""")
+
+        assertEquals(
+            expectedDoc("boolean", "Validates that a value is a boolean."),
+            docAtCaret()
+        )
+    }
+
+    fun testLiteralOutsideArkTypeCallHasNoDocumentation() {
+        myFixture.configureByText("Plain.ts", """const s = "str<caret>ing"""")
+        assertNull(docAtCaret())
+
+        myFixture.configureByText("Log.js", """console.log("num<caret>ber")""")
+        assertNull(docAtCaret())
+    }
+
+    fun testUnknownWordInsideArkTypeCallHasNoDocumentation() {
+        myFixture.configureByText("Unknown.ts", """const t = type("customIdent<caret>ifier")""")
+        assertNull(docAtCaret())
+    }
+
+    fun testArkTypeLanguageToken() {
+        myFixture.configureByText(ArkTypeFileType.INSTANCE, "str<caret>ing")
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)
+        assertNotNull(element)
+
+        assertEquals(
+            expectedDoc("string", "Validates that a value is a string."),
+            provider.generateDoc(element, element)
+        )
+        assertEquals(
+            expectedDoc("string", "Validates that a value is a string."),
+            provider.generateDoc(null, element)
+        )
+
+        myFixture.configureByText(ArkTypeFileType.INSTANCE, "customIdent<caret>ifier")
+        val unknown = myFixture.file.findElementAt(myFixture.caretOffset)
+        assertNull(provider.generateDoc(unknown, unknown))
+    }
+
+    private fun docAtCaret(): String? {
+        val element = myFixture.file.findElementAt(myFixture.caretOffset)
+        assertNotNull("No PSI element at caret", element)
+        return provider.generateDoc(element, element)
+    }
+
+    private fun expectedDoc(word: String, description: String): String =
+        DocumentationMarkup.DEFINITION_START +
+            word +
+            DocumentationMarkup.DEFINITION_END +
+            DocumentationMarkup.CONTENT_START +
+            description +
+            DocumentationMarkup.CONTENT_END
 }
