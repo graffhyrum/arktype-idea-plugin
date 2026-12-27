@@ -23,34 +23,6 @@ class ArkTypeSyntaxHighlighter : SyntaxHighlighterBase() {
         val IDENTIFIER = TextAttributesKey.createTextAttributesKey("ARKTYPE.IDENTIFIER", DefaultLanguageHighlighterColors.IDENTIFIER)
         val DOT = TextAttributesKey.createTextAttributesKey("ARKTYPE.DOT", DefaultLanguageHighlighterColors.DOT)
         val BAD_CHARACTER = TextAttributesKey.createTextAttributesKey("ARKTYPE.BAD_CHARACTER", HighlighterColors.BAD_CHARACTER)
-
-        // Define the keywords for ArkType (excluding subtypes)
-        val KEYWORDS = setOf(
-            // TypeScript keywords (excluding 'any' and 'void')
-            "string", "number", "boolean", "object", "array", "Date", "null", "undefined",
-
-            // ArkType utility types
-            "Record", "Partial", "Required", "Pick", "Omit", "Exclude", "Extract"
-        )
-
-        // Define the subtypes for ArkType (to be highlighted in blue)
-        val SUBTYPES = setOf(
-            // Subtype keywords
-            "date", "iso", "parse", "root",
-
-            // Number subtypes
-            "integer", "positive", "negative", "min", "max", "range",
-
-            // Boolean subtypes
-            "true", "false",
-
-            // Object subtypes
-            "keys", "values", "entries",
-
-            // Array subtypes
-            "length", "items"
-        )
-
     }
 
     override fun getHighlightingLexer(): Lexer {

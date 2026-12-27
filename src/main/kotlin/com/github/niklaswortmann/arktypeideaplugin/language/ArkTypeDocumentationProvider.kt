@@ -1,7 +1,6 @@
 package com.github.niklaswortmann.arktypeideaplugin.language
 
 import com.intellij.lang.documentation.AbstractDocumentationProvider
-import com.intellij.lang.documentation.DocumentationMarkup
 import com.intellij.lang.javascript.psi.JSLiteralExpression
 import com.intellij.psi.PsiElement
 import com.intellij.lang.javascript.psi.JSArgumentList
@@ -29,90 +28,24 @@ class ArkTypeDocumentationProvider : AbstractDocumentationProvider() {
         }
 
         // Check if the text is a keyword or subtype
-        if (ArkTypeSyntaxHighlighter.KEYWORDS.contains(text)) {
-            return generateKeywordDoc(text)
-        } else if (ArkTypeSyntaxHighlighter.SUBTYPES.contains(text)) {
-            return generateSubtypeDoc(text)
+        return when (ArkTypeVocabulary.kindOf(text)) {
+            ArkTypeWordKind.KEYWORD -> generateKeywordDoc(text)
+            ArkTypeWordKind.SUBTYPE -> generateSubtypeDoc(text)
+            ArkTypeWordKind.IDENTIFIER -> null
         }
-
-        return null
     }
 
     /**
      * Generates documentation for ArkType keywords.
      */
-    fun generateKeywordDoc(keyword: String): String {
-        val definition = when (keyword) {
-            // TypeScript keywords
-            "string" -> "Validates that a value is a string."
-            "number" -> "Validates that a value is a number."
-            "boolean" -> "Validates that a value is a boolean."
-            "object" -> "Validates that a value is an object."
-            "array" -> "Validates that a value is an array."
-            "Date" -> "Validates that a value is a Date object."
-            "null" -> "Validates that a value is null."
-            "undefined" -> "Validates that a value is undefined."
-
-            // ArkType utility types
-            "Record" -> "Creates a type with specified keys and values."
-            "Partial" -> "Makes all properties in a type optional."
-            "Required" -> "Makes all properties in a type required."
-            "Pick" -> "Constructs a type by picking the specified properties from a type."
-            "Omit" -> "Constructs a type by omitting the specified properties from a type."
-            "Exclude" -> "Constructs a type by excluding from a union type all types that are assignable to the specified type."
-            "Extract" -> "Constructs a type by extracting from a union type all types that are assignable to the specified type."
-
-            else -> "ArkType keyword: $keyword"
-        }
-
-        return DocumentationMarkup.DEFINITION_START +
-                keyword +
-                DocumentationMarkup.DEFINITION_END +
-                DocumentationMarkup.CONTENT_START +
-                definition +
-                DocumentationMarkup.CONTENT_END
-    }
+    fun generateKeywordDoc(keyword: String): String =
+        ArkTypeVocabulary.documentationFor(keyword)
+            ?: ArkTypeVocabulary.documentationMarkup(keyword, "ArkType keyword: $keyword")
 
     /**
      * Generates documentation for ArkType subtypes.
      */
-    fun generateSubtypeDoc(subtype: String): String {
-        val definition = when (subtype) {
-            // Subtype keywords
-            "date" -> "Validates that a string is a valid date format."
-            "iso" -> "Validates that a string is in ISO date format."
-            "parse" -> "Transforms a string into a Date object."
-            "root" -> "Gets the base type of a subtyped module."
-
-            // Number subtypes
-            "integer" -> "Validates that a number is an integer."
-            "positive" -> "Validates that a number is positive."
-            "negative" -> "Validates that a number is negative."
-            "min" -> "Validates that a number is greater than or equal to a minimum value."
-            "max" -> "Validates that a number is less than or equal to a maximum value."
-            "range" -> "Validates that a number is within a specified range."
-
-            // Boolean subtypes
-            "true" -> "Validates that a boolean is true."
-            "false" -> "Validates that a boolean is false."
-
-            // Object subtypes
-            "keys" -> "Gets the keys of an object type."
-            "values" -> "Gets the values of an object type."
-            "entries" -> "Gets the entries of an object type."
-
-            // Array subtypes
-            "length" -> "Validates the length of an array."
-            "items" -> "Validates the items of an array."
-
-            else -> "ArkType subtype: $subtype"
-        }
-
-        return DocumentationMarkup.DEFINITION_START +
-                subtype +
-                DocumentationMarkup.DEFINITION_END +
-                DocumentationMarkup.CONTENT_START +
-                definition +
-                DocumentationMarkup.CONTENT_END
-    }
+    fun generateSubtypeDoc(subtype: String): String =
+        ArkTypeVocabulary.documentationFor(subtype)
+            ?: ArkTypeVocabulary.documentationMarkup(subtype, "ArkType subtype: $subtype")
 }

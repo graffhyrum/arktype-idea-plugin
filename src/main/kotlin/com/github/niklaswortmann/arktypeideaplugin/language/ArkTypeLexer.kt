@@ -109,10 +109,10 @@ class ArkTypeLexer : LexerBase() {
                 }
 
                 val text = buffer.subSequence(tokenStart, tokenEnd).toString()
-                currentToken = when {
-                    ArkTypeSyntaxHighlighter.KEYWORDS.contains(text) -> ArkTypeTokenType.KEYWORD
-                    ArkTypeSyntaxHighlighter.SUBTYPES.contains(text) -> ArkTypeTokenType.SUBTYPE
-                    else -> ArkTypeTokenType.IDENTIFIER
+                currentToken = when (ArkTypeVocabulary.kindOf(text)) {
+                    ArkTypeWordKind.KEYWORD -> ArkTypeTokenType.KEYWORD
+                    ArkTypeWordKind.SUBTYPE -> ArkTypeTokenType.SUBTYPE
+                    ArkTypeWordKind.IDENTIFIER -> ArkTypeTokenType.IDENTIFIER
                 }
             }
             else -> {

@@ -2,7 +2,7 @@ package com.github.niklaswortmann.arktypeideaplugin
 
 import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider
 import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeFileType
-import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeSyntaxHighlighter
+import com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeVocabulary
 import com.intellij.lang.documentation.DocumentationMarkup
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -33,7 +33,7 @@ class ArkTypeDocumentationTest : BasePlatformTestCase() {
         val docProvider = ArkTypeDocumentationProvider()
 
         // Test the documentation provider for each keyword
-        for (keyword in ArkTypeSyntaxHighlighter.KEYWORDS) {
+        for (keyword in ArkTypeVocabulary.keywords) {
             val doc = docProvider.generateKeywordDoc(keyword)
 
             // Verify that documentation is provided
@@ -65,7 +65,7 @@ class ArkTypeDocumentationTest : BasePlatformTestCase() {
         val docProvider = ArkTypeDocumentationProvider()
 
         // Test the documentation provider for each subtype
-        for (subtype in ArkTypeSyntaxHighlighter.SUBTYPES) {
+        for (subtype in ArkTypeVocabulary.subtypes) {
             val doc = docProvider.generateSubtypeDoc(subtype)
 
             // Verify that documentation is provided
