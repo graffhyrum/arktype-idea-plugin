@@ -1,6 +1,5 @@
 package com.github.niklaswortmann.arktypeideaplugin.language
 
-import com.intellij.lang.Language
 import com.intellij.lang.injection.MultiHostInjector
 import com.intellij.lang.injection.MultiHostRegistrar
 import com.intellij.openapi.util.TextRange
@@ -36,7 +35,7 @@ class ArkTypeLanguageInjector : MultiHostInjector {
         }
 
         // Check if this string is inside an ArkType function call or chained method
-        if (!isInsideArkTypeDefinition(host) && !isInsideArkTypeChainedMethod(host)) {
+        if (!ArkTypeExpressionRecognizer.isArkTypeExpression(host)) {
             return
         }
 
@@ -113,51 +112,4 @@ class ArkTypeLanguageInjector : MultiHostInjector {
 
         registrar.doneInjecting()
     }
-
-
-    private fun isInsideArkTypeDefinition(element: PsiElement): Boolean {
-        // Check if we're inside a call to one of the ArkType definition functions
-        var current: PsiElement? = element.parent
-
-        while (current != null) {
-            if (current is JSCallExpression) {
-                val methodExpression = current.methodExpression
-                if (methodExpression is JSReferenceExpression) {
-                    val methodName = methodExpression.referenceName ?: ""
-
-                    // Match the arkDefinition pattern from the TextMate grammar
-                    // Functions: type, generic, scope, define, match, fn, module, or any function starting with "ark"
-                    if (methodName.matches(Regex("(type|generic|scope|define|match|fn|module|[aA]rk[a-zA-Z]*)"))) {
-                        return true
-                    }
-                }
-            }
-            current = current.parent
-        }
-        return false
-    }
-
-    private fun isInsideArkTypeChainedMethod(element: PsiElement): Boolean {
-        // Check if we're inside a call to one of the ArkType chained methods
-        var current: PsiElement? = element.parent
-
-        while (current != null) {
-            if (current is JSCallExpression) {
-                val methodExpression = current.methodExpression
-                if (methodExpression is JSReferenceExpression) {
-                    val qualifier = methodExpression.qualifier
-                    val methodName = methodExpression.referenceName ?: ""
-
-                    // Match the arkChained pattern from the TextMate grammar
-                    // Chained methods: and, or, case, in, extends, ifExtends, intersect, merge, exclude, extract, overlaps, subsumes, to, satisfies
-                    if (qualifier != null && methodName.matches(Regex("(and|or|case|in|extends|ifExtends|intersect|merge|exclude|extract|overlaps|subsumes|to|satisfies)"))) {
-                        return true
-                    }
-                }
-            }
-            current = current.parent
-        }
-        return false
-    }
-
 }
