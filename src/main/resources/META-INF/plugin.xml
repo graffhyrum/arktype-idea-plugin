@@ -18,12 +18,6 @@
                   implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeFileType" 
                   language="ArkType" 
                   extensions="arktype"/>
-<!--        <completion.contributor language="ArkType" -->
-<!--                               implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeCompletionContributor"/>-->
-<!--        <psi.referenceContributor language="ArkType"-->
-<!--                                 implementation="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeReferenceContributor"/>-->
-<!--        <lang.documentationProvider language="ArkType"-->
-                                  implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider"/>
         <lang.documentationProvider language="JavaScript"
                                   implementationClass="com.github.niklaswortmann.arktypeideaplugin.language.ArkTypeDocumentationProvider"/>
         <lang.documentationProvider language="TypeScript"
