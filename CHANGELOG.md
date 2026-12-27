@@ -8,6 +8,7 @@
 - Preparation for DocumentationProvider
 - Preparation for ReferenceContributor
 - Preparation for CompletionContributor
+- Agent guidance for version-pinned ArkType v3 feature and syntax references
 
 ### Changed
 - Compatibility with WebStorm 2026.3 (build 263)
